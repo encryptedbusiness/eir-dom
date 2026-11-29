@@ -18,8 +18,8 @@ use stylo_taffy::CopyStyleGetters;
 use stylo_taffy::TaffyStyloStyle;
 use taffy::{
     AxisStaticEdge, AxisStaticPosition, BlockContext, CalcHandle, CoreStyle as _,
-    DetailedLayoutInfo, FlexDirection, LayoutContainingBlock, LayoutPartialTree, MaybeMath as _,
-    NodeId, OofCandidate, ResolveOrZero, RoundTree, RunMode, TraversePartialTree, TraverseTree,
+    DetailedLayoutInfo, LayoutContainingBlock, LayoutPartialTree, MaybeMath as _, NodeId,
+    OofCandidate, ResolveOrZero, RoundTree, RunMode, TraversePartialTree, TraverseTree,
     compute_block_layout, compute_cached_layout, compute_flexbox_layout, compute_grid_layout,
     compute_leaf_layout, compute_oof_layout, prelude::*,
 };
@@ -842,81 +842,6 @@ impl RoundTree for LayoutPassState<'_> {
 
     fn get_hoisted_child_id(&self, node_id: NodeId, index: usize) -> NodeId {
         taffy_node_id(self.node_from_id(node_id).hoisted_children.borrow()[index])
-    }
-}
-
-pub(crate) struct TaffyDebugTree<'doc>(pub(crate) &'doc BaseDocument);
-
-impl TaffyDebugTree<'_> {
-    fn node_from_id(&self, node_id: NodeId) -> &Node {
-        &self.0.nodes[dom_node_id(node_id)]
-    }
-}
-
-impl TraversePartialTree for TaffyDebugTree<'_> {
-    type ChildIter<'a>
-        = RefCellChildIter<'a>
-    where
-        Self: 'a;
-
-    fn child_ids(&self, node_id: NodeId) -> Self::ChildIter<'_> {
-        let layout_children = self.node_from_id(node_id).layout_children.borrow();
-        RefCellChildIter::new(Ref::map(layout_children, |children| {
-            children.as_ref().map(|c| c.as_slice()).unwrap_or(&[])
-        }))
-    }
-
-    fn child_count(&self, node_id: NodeId) -> usize {
-        self.node_from_id(node_id)
-            .layout_children
-            .borrow()
-            .as_ref()
-            .map(|c| c.len())
-            .unwrap_or(0)
-    }
-
-    fn get_child_id(&self, node_id: NodeId, index: usize) -> NodeId {
-        taffy_node_id(
-            self.node_from_id(node_id)
-                .layout_children
-                .borrow()
-                .as_ref()
-                .unwrap()[index],
-        )
-    }
-}
-
-impl TraverseTree for TaffyDebugTree<'_> {}
-
-impl PrintTree for TaffyDebugTree<'_> {
-    fn get_debug_label(&self, node_id: NodeId) -> &'static str {
-        let node = &self.node_from_id(node_id);
-
-        match node.data {
-            NodeData::Document(_) => "DOCUMENT",
-            // NodeData::Doctype { .. } => return "DOCTYPE",
-            NodeData::Text { .. } => node.node_debug_str().leak(),
-            NodeData::Comment { .. } => "COMMENT",
-            NodeData::AnonymousBlock(_) => "ANONYMOUS BLOCK",
-            NodeData::Element(_) => {
-                let style = node.layout_style();
-                let display = match node.taffy_display() {
-                    Display::Flex => match taffy::FlexboxContainerStyle::flex_direction(&style) {
-                        FlexDirection::Row | FlexDirection::RowReverse => "FLEX ROW",
-                        FlexDirection::Column | FlexDirection::ColumnReverse => "FLEX COL",
-                    },
-                    Display::Grid => "GRID",
-                    Display::Block => "BLOCK",
-                    Display::FlowRoot => "FLOW ROOT",
-                    Display::None => "NONE",
-                };
-                format!("{} ({})", node.node_debug_str(), display).leak()
-            } // NodeData::ProcessingInstruction { .. } => return "PROCESSING INSTRUCTION",
-        }
-    }
-
-    fn get_final_layout(&self, node_id: NodeId) -> Layout {
-        *self.node_from_id(node_id).final_layout()
     }
 }
 

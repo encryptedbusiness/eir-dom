@@ -529,11 +529,12 @@ impl BaseDocument {
     ///
     /// Hit testing consults layout, so [`resolve`](Self::resolve) should run first.
     pub fn hit(&self, x: f32, y: f32) -> Option<crate::node::HitResult> {
-        if self.root_node().first_element_child().is_none() {
+        let root = self.root_node().first_element_child();
+        if root.is_none() {
             #[cfg(feature = "tracing")]
             tracing::warn!("No DOM - not resolving hit test");
-            return None;
         }
+        root?;
         self.root_element().hit(x, y, self.viewport().scale_f64())
     }
 
