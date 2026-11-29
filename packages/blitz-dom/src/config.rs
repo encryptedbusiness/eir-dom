@@ -1,3 +1,4 @@
+use crate::css_report::CssErrorReporter;
 use crate::{HtmlParserProvider, UserAgentStylesheet};
 use blitz_traits::shell::{ShellProvider, Viewport};
 use parley::FontContext;
@@ -51,6 +52,8 @@ pub struct DocumentConfig {
     /// whole tree is reconstructed and laid out from scratch through the same
     /// damage-driven pipeline used by incremental mode.
     pub incremental: Option<bool>,
+    /// Receives author-CSS parse errors. `None` drops them, as before.
+    pub error_reporter: Option<Arc<dyn CssErrorReporter>>,
 }
 
 impl Default for DocumentConfig {
@@ -65,6 +68,7 @@ impl Default for DocumentConfig {
             media_type: None,
             style_threading: StyleThreading::default(),
             incremental: None,
+            error_reporter: None,
         }
     }
 }

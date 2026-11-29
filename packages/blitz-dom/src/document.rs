@@ -169,6 +169,8 @@ pub struct BaseDocument {
     /// every node is treated as damaged on every `resolve`, so the same damage
     /// pipeline reconstructs and relays out the whole tree.
     pub(crate) incremental_layout: bool,
+    /// The author-CSS error reporter, when one is configured.
+    pub(crate) error_reporter: Option<std::sync::Arc<dyn crate::css_report::CssErrorReporter>>,
 
     /// A slotmap-backed tree of nodes
     ///
@@ -336,6 +338,7 @@ impl BaseDocument {
             flags: DocumentFlags::empty(),
             style_threading: config.style_threading,
             incremental_layout: config.incremental.unwrap_or(true),
+            error_reporter: config.error_reporter,
             url: base_url,
             nodes_to_stylesheet: BTreeMap::new(),
             stylesheet_generation: 0,
@@ -875,6 +878,10 @@ impl BaseDocument {
     }
 
     pub fn make_stylesheet(&self, css: impl AsRef<str>, origin: Origin) -> DocumentStyleSheet {
+        let reporter = self
+            .error_reporter
+            .clone()
+            .map(|reporter| crate::css_report::ReporterAdapter(reporter));
         let data = Stylesheet::from_str(
             css.as_ref(),
             self.url.url_extra_data(),
@@ -882,7 +889,9 @@ impl BaseDocument {
             ServoArc::new(self.guard.wrap(MediaList::empty())),
             self.guard.clone(),
             None,
-            None,
+            reporter
+                .as_ref()
+                .map(|r| r as &dyn style::error_reporting::ParseErrorReporter),
             QuirksMode::NoQuirks,
             AllowImportRules::Yes,
         );

@@ -185,10 +185,16 @@ impl BaseDocument {
     /// Parse a `style` attribute string into a [`PropertyDeclarationBlock`].
     /// Invalid declarations are dropped (per CSS error recovery).
     fn parse_style_attr_block(&self, style_attr: &str) -> PropertyDeclarationBlock {
+        let reporter = self
+            .error_reporter
+            .clone()
+            .map(|reporter| crate::css_report::ReporterAdapter(reporter));
         parse_style_attribute(
             style_attr,
             &self.url.url_extra_data(),
-            None,
+            reporter
+                .as_ref()
+                .map(|r| r as &dyn style::error_reporting::ParseErrorReporter),
             QuirksMode::NoQuirks,
             CssRuleType::Style,
         )
