@@ -86,7 +86,6 @@ impl Typesetter {
             0.,
             width,
             palette,
-            0,
         );
         page.height = (y + PARAGRAPH_GAP).max(1.);
         page
@@ -107,7 +106,6 @@ fn layout_blocks(
     indent: f32,
     width: f32,
     palette: &Palette,
-    depth: usize,
 ) {
     let width = (width - indent).max(1.);
     for block in blocks {
@@ -165,7 +163,6 @@ fn layout_blocks(
                     indent + QUOTE_INDENT,
                     width,
                     palette,
-                    depth,
                 );
                 page.boxes.push(PageBox {
                     x: indent,
@@ -214,7 +211,6 @@ fn layout_blocks(
                         indent + LIST_INDENT,
                         width,
                         palette,
-                        depth + 1,
                     );
                     *y = item_y;
                 }
@@ -317,8 +313,6 @@ fn layout_inline(
                 strike: span.strike,
                 color: if span.link.is_some() {
                     palette.link
-                } else if span.code {
-                    palette.foreground
                 } else {
                     palette.foreground
                 },
