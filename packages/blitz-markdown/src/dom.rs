@@ -26,7 +26,7 @@ fn body_or_root(mutator: &DocumentMutator<'_>) -> NodeId {
             continue;
         };
         if let Some(element) = node.element_data()
-            && element.name.local.as_ref().eq_ignore_ascii_case("body")
+            && element.name.local == blitz_dom::local_name!("body")
         {
             return id;
         }
