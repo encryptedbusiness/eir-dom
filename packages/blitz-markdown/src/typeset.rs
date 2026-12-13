@@ -15,7 +15,7 @@ use crate::page::{HitRegion, Page, PageBox, PageRun};
 use crate::parse::{self, Block, Inline};
 
 /// The chat palette the typesetter paints with.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Palette {
     pub foreground: [u8; 4],
     pub muted: [u8; 4],
