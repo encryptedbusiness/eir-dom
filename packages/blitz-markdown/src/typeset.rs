@@ -107,16 +107,16 @@ fn layout_blocks(
     width: f32,
     palette: &Palette,
 ) {
-    let width = (width - indent).max(1.);
+    let content = (width - indent).max(1.);
     for block in blocks {
         match block {
             Block::Paragraph(spans) => {
-                let used = layout_inline(fonts, layouts, page, spans, indent, width, *y, palette);
+                let used = layout_inline(fonts, layouts, page, spans, indent, content, *y, palette);
                 *y += used + PARAGRAPH_GAP;
             }
             Block::Code(text) => {
                 let x = indent;
-                let inner = (width - CODE_PAD * 2.).max(1.);
+                let inner = (content - CODE_PAD * 2.).max(1.);
                 let mut code_y = *y + CODE_PAD;
                 let code = Inline {
                     text: if text.is_empty() {
@@ -141,7 +141,7 @@ fn layout_blocks(
                 page.boxes.push(PageBox {
                     x,
                     y: *y,
-                    width,
+                    width: content,
                     height: code_y,
                     background: Some(palette.code_background),
                     border: Default::default(),
