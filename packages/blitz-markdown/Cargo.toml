@@ -1,0 +1,21 @@
+[package]
+name = "blitz-markdown"
+description = "CommonMark to fragment layout for chat transcripts, with no HTML step"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+blitz-dom = { workspace = true, default-features = false }
+parley = { workspace = true }
+pulldown-cmark = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { workspace = true }
+
+# The crate receives an already-built font collection. Tests have no caller, so
+# they turn on system discovery to shape with the host's faces.
+[dev-dependencies]
+parley = { workspace = true, features = ["system"] }
