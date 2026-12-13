@@ -71,10 +71,7 @@ fn build_block(mutator: &mut DocumentMutator<'_>, block: &Block) -> NodeId {
 }
 
 fn build_inline(mutator: &mut DocumentMutator<'_>, spans: &[Inline]) -> Vec<NodeId> {
-    spans
-        .iter()
-        .map(|span| build_span(mutator, span))
-        .collect()
+    spans.iter().map(|span| build_span(mutator, span)).collect()
 }
 
 fn build_span(mutator: &mut DocumentMutator<'_>, span: &Inline) -> NodeId {
@@ -128,8 +125,10 @@ mod tests {
     }
 
     fn tag(doc: &BaseDocument, id: NodeId) -> Option<String> {
-        doc.get_node(id)
-            .and_then(|node| node.element_data().map(|element| element.name.local.to_string()))
+        doc.get_node(id).and_then(|node| {
+            node.element_data()
+                .map(|element| element.name.local.to_string())
+        })
     }
 
     #[test]

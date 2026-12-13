@@ -5,7 +5,6 @@
 //! Taffy pass or `html5ever` is involved. The output is the fragment page the
 //! painter already consumes.
 
-
 use parley::{
     FontContext, FontFamily, FontFamilyName, FontStyle, FontWeight, GenericFamily, LayoutContext,
     LineHeight, PositionedLayoutItem, StyleProperty,
@@ -130,8 +129,16 @@ fn layout_blocks(
                     code: true,
                     ..Inline::default()
                 };
-                let used =
-                    layout_inline(fonts, layouts, page, &[code], x + CODE_PAD, inner, code_y, palette);
+                let used = layout_inline(
+                    fonts,
+                    layouts,
+                    page,
+                    &[code],
+                    x + CODE_PAD,
+                    inner,
+                    code_y,
+                    palette,
+                );
                 code_y = used + CODE_PAD * 2.;
                 page.boxes.push(PageBox {
                     x,
@@ -249,7 +256,10 @@ fn layout_inline(
     builder.push_default(StyleProperty::FontWeight(FontWeight::new(400.)));
     for (range, span) in &ranges {
         if span.bold {
-            builder.push(StyleProperty::FontWeight(FontWeight::new(600.)), range.clone());
+            builder.push(
+                StyleProperty::FontWeight(FontWeight::new(600.)),
+                range.clone(),
+            );
         }
         if span.italic {
             builder.push(StyleProperty::FontStyle(FontStyle::Italic), range.clone());
@@ -320,13 +330,8 @@ fn layout_inline(
                 });
             }
             if let Some(href) = &span.link {
-                page.hits.push(HitRegion::link(
-                    run.x,
-                    run.y,
-                    run.width,
-                    run.height,
-                    href,
-                ));
+                page.hits
+                    .push(HitRegion::link(run.x, run.y, run.width, run.height, href));
             }
             page.runs.push(run);
         }
@@ -379,14 +384,20 @@ mod tests {
     #[test]
     fn bold_raises_the_weight() {
         let page = typesetter().typeset("a **b** c", 300., &Palette::LIGHT);
-        assert!(page.runs.iter().any(|run| run.text == "b" && run.weight == 600));
+        assert!(
+            page.runs
+                .iter()
+                .any(|run| run.text == "b" && run.weight == 600)
+        );
     }
 
     #[test]
     fn a_link_adds_a_hit_region() {
         let page = typesetter().typeset("[label](https://example.test/)", 300., &Palette::LIGHT);
         let hit = page.hits.first().expect("a link hit");
-        assert!(matches!(&hit.kind, crate::page::HitKind::Link { href } if href == "https://example.test/"));
+        assert!(
+            matches!(&hit.kind, crate::page::HitKind::Link { href } if href == "https://example.test/")
+        );
     }
 
     #[test]
@@ -397,7 +408,11 @@ mod tests {
                 .iter()
                 .any(|item| item.background == Some(Palette::LIGHT.code_background))
         );
-        assert!(page.runs.iter().any(|run| run.text == "x" && run.family == "JetBrains Mono"));
+        assert!(
+            page.runs
+                .iter()
+                .any(|run| run.text == "x" && run.family == "JetBrains Mono")
+        );
     }
 
     #[test]
@@ -411,8 +426,16 @@ mod tests {
     #[test]
     fn a_list_indents_the_content() {
         let page = typesetter().typeset("- one\n- two", 300., &Palette::LIGHT);
-        let bullet = page.runs.iter().find(|run| run.text == "\u{2022}").expect("a bullet");
-        let content = page.runs.iter().find(|run| run.text.contains("one")).expect("an item");
+        let bullet = page
+            .runs
+            .iter()
+            .find(|run| run.text == "\u{2022}")
+            .expect("a bullet");
+        let content = page
+            .runs
+            .iter()
+            .find(|run| run.text.contains("one"))
+            .expect("an item");
         assert!(content.x > bullet.x);
     }
 }

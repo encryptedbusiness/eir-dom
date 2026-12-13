@@ -286,7 +286,10 @@ mod tests {
     #[test]
     fn a_link_carries_its_target() {
         let spans = paragraph("[label](https://example.test/)");
-        let link = spans.iter().find(|span| span.text == "label").expect("a link");
+        let link = spans
+            .iter()
+            .find(|span| span.text == "label")
+            .expect("a link");
         assert_eq!(link.link.as_deref(), Some("https://example.test/"));
     }
 
@@ -306,7 +309,11 @@ mod tests {
         };
         assert!(!ordered);
         assert_eq!(items.len(), 1);
-        assert!(items[0].iter().any(|block| matches!(block, Block::List { .. })));
+        assert!(
+            items[0]
+                .iter()
+                .any(|block| matches!(block, Block::List { .. }))
+        );
     }
 
     #[test]
