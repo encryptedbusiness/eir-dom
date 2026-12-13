@@ -281,11 +281,23 @@ fn layout_inline(
     layout.break_all_lines(Some(width.max(1.)));
 
     for line in layout.lines() {
+        let mut line_item = usize::MAX;
+        let mut clusters: Vec<(usize, std::ops::Range<usize>)> = Vec::new();
+        let mut cursor = 0;
         for item in line.items() {
             let PositionedLayoutItem::GlyphRun(glyph) = item else {
                 continue;
             };
-            let range = glyph.run().text_range();
+            let run = glyph.run();
+            if run.index() != line_item {
+                line_item = run.index();
+                clusters = run
+                    .visual_clusters()
+                    .map(|cluster| (cluster.glyphs().count(), cluster.text_range()))
+                    .collect();
+                cursor = 0;
+            }
+            let range = take_range(&clusters, &mut cursor, glyph.glyphs().count());
             let slice = text.get(range.clone()).unwrap_or_default();
             if slice.trim().is_empty() {
                 continue;
@@ -346,6 +358,30 @@ fn sans() -> FontFamily<'static> {
 
 fn mono() -> FontFamily<'static> {
     FontFamily::Single(FontFamilyName::Generic(GenericFamily::Monospace))
+}
+
+fn take_range(
+    clusters: &[(usize, std::ops::Range<usize>)],
+    cursor: &mut usize,
+    glyphs: usize,
+) -> std::ops::Range<usize> {
+    if glyphs == 0 {
+        return 0..0;
+    }
+    let mut start = None;
+    let mut end = 0;
+    let mut taken = 0;
+    while *cursor < clusters.len() {
+        let (count, range) = &clusters[*cursor];
+        start.get_or_insert(range.start);
+        end = range.end;
+        taken += count;
+        *cursor += 1;
+        if taken >= glyphs {
+            break;
+        }
+    }
+    start.unwrap_or(0)..end
 }
 
 fn span_at<'a>(ranges: &'a [(std::ops::Range<usize>, &'a Inline)], at: usize) -> &'a Inline {
