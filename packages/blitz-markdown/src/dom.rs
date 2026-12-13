@@ -10,10 +10,29 @@ use crate::parse::{self, Block, Inline};
 
 /// Append one CommonMark message as element nodes under the document root.
 pub fn append_markdown(mutator: &mut DocumentMutator<'_>, source: &str) {
-    let root = mutator.doc.root_node().id;
+    let root = body_or_root(mutator);
     let blocks = parse::parse(source);
     let children = build_blocks(mutator, &blocks);
     mutator.append_children(root, &children);
+}
+
+/// Append into `<body>` when the document has one; a bare document root works
+/// too, which is what the typesetter's tests and a fragment-only document use.
+fn body_or_root(mutator: &DocumentMutator<'_>) -> NodeId {
+    let root = mutator.doc.root_node().id;
+    let mut stack = vec![root];
+    while let Some(id) = stack.pop() {
+        let Some(node) = mutator.doc.get_node(id) else {
+            continue;
+        };
+        if let Some(element) = node.element_data()
+            && element.name.local.as_ref().eq_ignore_ascii_case("body")
+        {
+            return id;
+        }
+        stack.extend(node.children.iter().rev().copied());
+    }
+    root
 }
 
 fn build_blocks(mutator: &mut DocumentMutator<'_>, blocks: &[Block]) -> Vec<NodeId> {
