@@ -3,7 +3,6 @@ members = [
     "packages/blitz-traits",
     "packages/blitz-dom",
     "packages/blitz-html",
-    "packages/blitz-markdown",
     "packages/stylo_taffy",
     "packages/debug_timer",
 ]
