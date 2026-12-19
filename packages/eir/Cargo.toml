@@ -1,0 +1,24 @@
+[package]
+name = "eir"
+description = "Encryb Intermediate Representation: a reflowable compiled document model with a canonical binary codec and JSON mirror"
+version = "0.1.0"
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+# Compiler
+html5ever.workspace = true
+markup5ever_rcdom = "0.40"
+cssparser.workspace = true
+
+# Layout and text
+taffy = { workspace = true, features = ["taffy_tree"] }
+parley.workspace = true
+
+[dev-dependencies]
+# Keep test dependencies minimal; layout tests use the deterministic text engine.

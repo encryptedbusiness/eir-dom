@@ -5,6 +5,7 @@ members = [
     "packages/blitz-html",
     "packages/stylo_taffy",
     "packages/debug_timer",
+    "packages/eir",
 ]
 resolver = "2"
 
@@ -23,6 +24,7 @@ blitz-html = { version = "=0.3.0-beta.6", path = "./packages/blitz-html", defaul
 blitz-traits = { version = "=0.3.0-beta.6", path = "./packages/blitz-traits", default-features = false }
 stylo_taffy = { version = "=0.3.0-beta.6", path = "./packages/stylo_taffy", default-features = false }
 debug_timer = { version = "0.1.2", path = "./packages/debug_timer" }
+eir = { version = "0.1.0", path = "./packages/eir" }
 
 # Servo dependencies
 style = { version = "0.24.0", package = "stylo" }
